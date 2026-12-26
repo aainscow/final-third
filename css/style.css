@@ -129,3 +129,5 @@ em.bronze{background:#c08355}em.silver{background:#d5dadd}em.gold{background:#f2
 @media(max-height:700px){.reveal .cards{grid-template-columns:repeat(auto-fit,minmax(118px,128px));width:min(94vw,680px);font-size:13px}}
 #caption{max-width:clamp(260px,calc(100vw - 620px),560px)}@media(max-width:820px){#caption{top:104px;max-width:88vw}}
 #hud.rep #hints,#hud.rep #radar,#hud.rep #me,#hud.rep #me2{visibility:hidden}#hud.rep #banner{top:auto;bottom:24px;font-size:26px}#hud.rep #banner small{font-size:15px;margin-top:4px}
+/* touch buttons: 52px across, still comfortable for a thumb */
+#pads{position:absolute;inset:0;transform:scale(.79);transform-origin:calc(100% - 10px) calc(100% - 10px)}#pads button{font-size:14px;font-stretch:86%;line-height:1.1}
