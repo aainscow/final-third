@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Final Third football</title>
+<meta name="description" content="A playable 3D football (soccer) game in the browser, in the style of FC or FIFA, with invented clubs and players. Modes are Kick Off, Manager Career, Player Career, Ultimate XI card collecting with packs and chemistry, and No Rules street-style matches. Plays with keyboard, gamepad or touch, alone or with a friend. The look is a floodlit stadium behind bold red, chalk and maroon matchday panels.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Football match"></canvas>
+<div id="hud" hidden>
+  <div id="bug"><span id="bh"></span><b id="bs">0 – 0</b><span id="ba"></span><i id="bc">00:00</i><em id="ping" hidden></em></div>
+  <div id="scorers"></div>
+  <div id="caption" aria-live="off"></div>
+  <div id="banner" role="status"></div>
+  <div id="me"></div><div id="me2"></div>
+  <canvas id="radar" width="220" height="146" aria-hidden="true"></canvas>
+  <div id="hints"></div>
+  <button id="pause" data-a="pause" aria-label="Pause">Pause</button>
+  <div id="touch" hidden><div id="stick"><i></i></div><div id="pads"></div></div>
+</div>
+<main id="ui"><p class="boot">Final Third is warming up…</p></main>
+<div id="modal" hidden></div>
+<div id="toast" role="status"></div>
+<script>window.FT_SOLO = true; // running on its own site: no online play, Claude voices or cloud saves</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/world.js"></script>
+<script src="js/ut.js"></script>
+<script src="js/body.js"></script>
+<script src="js/render.js"></script>
+<script src="js/streak.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/pad.js"></script>
+<script src="js/commentary.js"></script>
+<script src="js/match.js"></script>
+<script src="js/show.js"></script>
+<script src="js/net.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
