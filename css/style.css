@@ -131,3 +131,5 @@ em.bronze{background:#c08355}em.silver{background:#d5dadd}em.gold{background:#f2
 #hud.rep #hints,#hud.rep #radar,#hud.rep #me,#hud.rep #me2{visibility:hidden}#hud.rep #banner{top:auto;bottom:24px;font-size:26px}#hud.rep #banner small{font-size:15px;margin-top:4px}
 /* touch buttons: 52px across, still comfortable for a thumb */
 #pads{position:absolute;inset:0;transform:scale(.79);transform-origin:calc(100% - 10px) calc(100% - 10px)}#pads button{font-size:14px;font-stretch:86%;line-height:1.1}
+/* power bar while shooting: green is a clean strike, red goes over */
+#hud .bar.p.sh{height:14px;background:linear-gradient(90deg,#0009 var(--a),#35b85cd9 var(--a) var(--b),#c98f1ed9 var(--b) var(--o),#e0361ee6 var(--o))}#hud .bar.p.sh i{background:#fff4;border-right:4px solid #fff;box-sizing:border-box}
