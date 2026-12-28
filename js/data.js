@@ -129,7 +129,11 @@ FT.genPlayers = seed => { const r = FT.rng(seed), out = []; let id = 1;
       const depth = seen[pos] > (pos === 'CB' || pos === 'CM' ? 2 : 1) ? -5 : 0, star = r() < .1 ? 5 : 0;
       out.push(FT.mkPlayer(r, { id: id++, pos, club: c.id, ovr: c.str + 1 + depth + star + r.norm() * 2.6, nat: r() < .42 ? c.nat : undefined })); });
     FT.setNumbers(out.filter(p => p.club === c.id)); }
-  return out; };
+  FT.named(out); return out; };
+// Names someone typed over the invented ones: nm.c is club id to [name, three letters], nm.p is player id to name, nm.w every player ever renamed.
+FT.nm = { c: {}, p: {}, w: [] }; FT.CLUB0 = FT.CLUBS.map(c => [c.name, c.sh]); let base0; FT.baseName = id => { if (!base0) { const k = FT.nm; FT.nm = { c: {}, p: {}, w: [] }; base0 = {}; FT.genPlayers(27).forEach(p => base0[p.id] = p.n); FT.nm = k; } return base0[id]; };
+FT.named = ps => { if (FT.nm.w.length) for (const p of ps) if (!p.me && FT.nm.w.includes(p.id) && FT.baseName(p.id)) p.n = FT.nm.p[p.id] || FT.baseName(p.id); };
+FT.setNames = nm => { FT.nm = Object.assign({ c: {}, p: {}, w: [] }, nm); FT.CLUBS.forEach((c, i) => { const q = FT.nm.c[i] || []; c.name = q[0] || FT.CLUB0[i][0]; c.sh = q[1] || FT.CLUB0[i][1]; }); };
 const PREF = { GK:[1,13,25], RB:[2,22,12], CB:[4,5,15,26], LB:[3,23,21], CDM:[6,16,24], CM:[8,14,18,27], CAM:[10,20], RM:[7,17,28], LM:[11,19,29], RW:[7,17,28,30], LW:[11,19,29,31], ST:[9,18,32,33] };
 FT.setNumbers = ps => { const used = new Set(ps.map(p => p.num).filter(Boolean)); [...ps].sort((a, b) => b.ovr - a.ovr).forEach(p => { if (p.num) return; let n = PREF[p.pos].find(x => !used.has(x)); if (!n) { n = 34; while (used.has(n)) n++; } p.num = n; used.add(n); }); };
 FT.short = n => { const s = n.split(' '); return s.length > 1 ? s.slice(1).join(' ') : n; };

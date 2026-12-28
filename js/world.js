@@ -5,7 +5,7 @@ const DAY = 864e5; FT.fmtDate = d => new Date(d).toLocaleDateString('en-GB', { d
 const STN = ['app', 'g', 'as', 'rt', 'y', 'cs']; // season stats order
 
 class World {
-  constructor(S) { this.S = S; this.index(); }
+  constructor(S) { this.S = S; FT.named(S.players); this.index(); }
   static create(mode, clubId, extra = {}) {
     const S = { v: 1, mode, year: 2026, season: 1, ev: 0, club: clubId, players: FT.genPlayers(27), nid: 5000, news: [], clubs: FT.CLUBS.map(c => ({ lg: c.lg, bud: Math.round(3e5 * Math.exp((c.str - 58) * .2) / 1e5) * 1e5 + 2e6, fm: r.pick(FMK), form: [] })), hist: [], ...extra };
     const W = new World(S); W.newSeason(true); return W; }
