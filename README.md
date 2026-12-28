@@ -1,6 +1,6 @@
 # Final Third
 
-A 3D football game that runs in the browser, in the style of the big console football games. All clubs, players and competitions are invented.
+A 3D football game that runs in the browser, in the style of the big console football games. All clubs and players are invented. The World Cup mode uses real countries with invented players, and is not connected to any football organisation.
 
 **Play it: https://aainscow.github.io/final-third/**
 
@@ -12,6 +12,7 @@ A 3D football game that runs in the browser, in the style of the big console foo
 - **Manager Career**: pick a club, buy and sell players, bring through youngsters and keep the board happy
 - **Player Career**: start at 17 and become a star, controlling one player or the whole team
 - **Ultimate XI**: open packs with coins earned in matches, build chemistry and climb ten divisions
+- **World Cup**: lead one of 32 countries through the groups and knockouts
 - **No Rules**: no fouls, no offside, no referee, plus optional walls, power-ups and low gravity
 
 ## Controls

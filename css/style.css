@@ -133,3 +133,6 @@ em.bronze{background:#c08355}em.silver{background:#d5dadd}em.gold{background:#f2
 #pads{position:absolute;inset:0;transform:scale(.79);transform-origin:calc(100% - 10px) calc(100% - 10px)}#pads button{font-size:14px;font-stretch:86%;line-height:1.1}
 /* power bar while shooting: green is a clean strike, red goes over */
 #hud .bar.p.sh{height:14px;background:linear-gradient(90deg,#0009 var(--a),#35b85cd9 var(--a) var(--b),#c98f1ed9 var(--b) var(--o),#e0361ee6 var(--o))}#hud .bar.p.sh i{background:#fff4;border-right:4px solid #fff;box-sizing:border-box}
+/* World Cup */
+.k6{background:radial-gradient(circle at 50% 50%,#ffc53d 0 17px,#0b6b4f 18px 25px,#ffc53d 26px)}.flag{display:inline-block;vertical-align:middle;box-shadow:0 0 0 1px #0004}.stars{color:#b57b00;letter-spacing:1px;font-size:16px}.stars i{color:#0002;font-style:normal}.next .stars{color:var(--sun)}.next .stars i{color:#fff5}.pick.nat button{min-height:120px}.lnk{background:none;padding:6px 0;font:inherit;color:inherit;text-align:start;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);min-height:32px}td .flag{margin-inline:6px}
+@media(min-width:900px) and (max-height:900px){.homewrap .modes .mode:last-child:nth-child(odd){grid-column:1/-1}}

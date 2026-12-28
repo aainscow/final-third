@@ -45,8 +45,8 @@ FT.lineRating = (xi, fm) => { const s = FT.FORMS[fm], g = { att:[], mid:[], def:
   const av = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 60; const o = { att: av(g.att), mid: av(g.mid), def: av(g.def) };
   o.ovr = Math.round(xi.reduce((t, p, i) => t + (p ? FT.eff(p, s[i].pos) : 40), 0) / 11); return o; };
 
-FT.NATIONS = ['England','Spain','France','Germany','Italy','Portugal','Netherlands','Brazil','Argentina','Nigeria','Senegal','Japan','South Korea','United States','Sweden','Croatia','Morocco','Colombia'];
-FT.NAT3 = ['ENG','ESP','FRA','GER','ITA','POR','NED','BRA','ARG','NGA','SEN','JPN','KOR','USA','SWE','CRO','MAR','COL'];
+FT.NATIONS = ['England','Spain','France','Germany','Italy','Portugal','Netherlands','Brazil','Argentina','Nigeria','Senegal','Japan','South Korea','United States','Sweden','Croatia','Morocco','Colombia','Belgium','Uruguay','Mexico','Switzerland','Denmark','Scotland','Norway','Turkey','Ghana','Ivory Coast','Egypt','Australia','Canada','Saudi Arabia'];
+FT.NAT3 = ['ENG','ESP','FRA','GER','ITA','POR','NED','BRA','ARG','NGA','SEN','JPN','KOR','USA','SWE','CRO','MAR','COL','BEL','URU','MEX','SUI','DEN','SCO','NOR','TUR','GHA','CIV','EGY','AUS','CAN','KSA'];
 const NM = [
  ['Callum Tyler Owen Harvey Reece Jude Alfie Connor Lewis Nathan Theo Kieran','Hartwell Penrose Ashdown Braithe Colwick Dunmore Eastlake Farrow Greaves Holloway Kirkby Langmere Mossley Norcott Pickford-Hale Radley Stanbrook Thackray Wickham-Lee Yardley'],
  ['Álvaro Iker Hugo Pablo Dani Marcos Rubén Sergi Unai Nico','Belmar Castrejo Duarena Escoda Florenta Garrigal Ibarzo Lozaro Monteya Navaril Olmera Peñasco Quirós-Vela Rovira-Sanz Salcera Urdanel Zubelda'],
@@ -65,11 +65,26 @@ const NM = [
  ['Alexander Viktor Emil Isak Dejan Oscar Hugo Elias','Almkvist Bergdal Ekströmer Forsgård Hallenberg Lindqvistad Nyholmen Sandelund Söderhav Wikstrand'],
  ['Luka Ivan Mateo Josip Ante Marko Dominik Nikola','Barišin Dragović-Bel Grgurev Jurakić Kovačar Livajin Matošec Perkošić Radošin Šimunar Vlahovar'],
  ['Achraf Youssef Hakim Sofyan Noussair Azzedine Bilal Ilias','Aboukhal Benattir Chaibaoui El Harrak Fajri-Senna Hadrioui Mazraari Ouahbine Saïssi Ziyanni'],
- ['Luis James Juan Jhon Davinson Santiago Camilo Rafael','Arboleda-Paz Borrecal Cuadrillo Echeverral Hinestrosa Lermano Mojicar Murillano Quinterán Sinisterral Valoyano Zapatero']
+ ['Luis James Juan Jhon Davinson Santiago Camilo Rafael','Arboleda-Paz Borrecal Cuadrillo Echeverral Hinestrosa Lermano Mojicar Murillano Quinterán Sinisterral Valoyano Zapatero'],
+ // from here on: countries that only the World Cup and Player Career use
+ ['Arthur Jérémy Youri Lander Dries Wout Loïc Amadou Senne','Baertens Claessart Delvaux-Roy Dendoorn Ghyselink Hermansart Lambrecq Mertigny Onanga Saelemart Verhoeck Wittewaal'],
+ ['Matías Agustín Facundo Bruno Nicolás Joaquín Maxi Federico','Abeldaño Bentancourt-Rey Cardozal Delgadino Etcheverría Fagundal Laxarte Olivarez Pellistra Recobal Torreirán Viñales'],
+ ['Diego Santiago Raúl Edson César Luis Orbelín Jesús','Arriagaza Cervantal Gallardino Huescas Lozaneda Montesol Navarrano Orozcal Quiñonez-Paz Romorales Vegarra Zaldívaro'],
+ ['Nico Fabian Granit Remo Breel Noah Silvan Ruben','Aebischart Amstutzer Embolari Freulerin Hirzelmann Kobelt-Rey Rieders-Moll Schärmann Steffenaar Vargason Widmerich Zakarian'],
+ ['Mikkel Rasmus Andreas Joakim Christian Mathias Jonas Victor','Andersholm Bachgaard Dolbergsen Eriksholt Hjulskov Kjærgard Lindstrup Maehlund Nørgren Skovlund Vestermark Wassberg'],
+ ['Callum Scott Lewis Ryan Angus Kieran Grant Billy Lyndon','Adair-McColl Buchan Dalgleish-Orr Ferguslie Gilmartin Hendrick-Lyle Kinnaird McGrattan McTavish-Rae Robertshaw Shanklie Tierneach'],
+ ['Erling Martin Sander Kristoffer Fredrik Ola Jørgen Antonio','Ajersund Bergesen Fossdal Hauglid Nyland-Berg Nusfjord Ødemark Ryersund Sørlien Strandheim Thorsbakk Wolden'],
+ ['Hakan Arda Kerem Merih Orkun Cengiz Ferdi Barış','Akgünal Bardakoğlu Çelikbaş Demirhan Güleroğlu Kabakçılar Kökdemir Özkaynak Söyünmez Tosunbey Yazıcıoğlu Yılmazer'],
+ ['Kwame Kofi Thomas Mohammed Jordan Daniel Abdul Inaki','Adomahene Ampaduro Asantewa Ayewumi Boatengo Kudorsi Mensahene Ofori-Bekoe Parteyson Salisuru Semenyah Wiafe-Osei'],
+ ['Franck Wilfried Sébastien Ibrahim Simon Nicolas Serge Odilon','Aurierou Bamballa Diomandou Fofanaté Gbaminou Haller-Koné Kessigué Kossounda Pépéyo Sangarou Singonou Zahabi'],
+ ['Mohamed Omar Mostafa Ahmed Mahmoud Trezor Emam Ramy','Abdelmonir Ashourani El Shenaly Fathallah Hamdiyan Hegazani Kamalawy Marmoudi Sabahi Salahdin Sobhyani Zizouni'],
+ ['Mathew Jackson Harry Craig Riley Aaron Nestory Mitchell','Baccusson Boyleston Duke-Harris Goodwinter Hrusticar Irvington Leckston Maclarenby Metcalfe-Ray Rowlesby Souttarsen Wattson'],
+ ['Alphonse Jonathan Tajon Stephen Ismaël Cyle Richie Moïse','Buchanville Crépeaux Davidsen-Roy Eustachel Johnstonley Koneyar Laryeau Millarton Osorial St-Clarence Vitorino-Hay Waterson'],
+ ['Salem Firas Saud Mohammed Yasser Ali Hassan Abdullah','Al-Amrawi Al-Buraikhan Al-Dawsarin Al-Faraji Al-Ghannamy Al-Hamdanin Al-Malkawi Al-Najdari Al-Owaisi Al-Shehrani-Saif Al-Tambari Al-Yamadi']
 ].map(([f, l]) => [f.split(' '), l.replace(/(van|de|El) /g, '$1_').split(' ').map(s => s.replace('_', ' '))]);
 FT.SKINS = ['#efb798','#dc9f7a','#c98d63','#9c6440','#6e4229','#4a2b1c'];
 FT.HAIRC = ['#17110e','#2e1c12','#5a3a20','#a0713a','#d8b465','#8c3b1c','#d9d9d9'];
-const SKW = [[0,0,1,1,3,4],[1,1,2,2],[0,1,3,4,5],[0,0,1,2],[0,1,1],[1,2,3],[0,0,1,4],[1,2,3,4],[0,1,1],[4,5],[4,5],[0,1],[0,1],[0,1,3,4],[0,0,1],[0,1],[1,2,2],[2,3,4]];
+const SKW = [[0,0,1,1,3,4],[1,1,2,2],[0,1,3,4,5],[0,0,1,2],[0,1,1],[1,2,3],[0,0,1,4],[1,2,3,4],[0,1,1],[4,5],[4,5],[0,1],[0,1],[0,1,3,4],[0,0,1],[0,1],[1,2,2],[2,3,4],[0,0,1,4,5],[0,1,1,2],[1,2,2,3],[0,0,1,3],[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,1,1],[4,5],[4,5],[1,2,3],[0,0,1],[0,1,4,5],[1,2,3]];
 FT.newName = (r, nat) => r.pick(NM[nat][0]) + ' ' + r.pick(NM[nat][1]);
 
 FT.valueOf = p => { const f = p.age <= 21 ? 1.25 + Math.max(0, p.pot - p.ovr) * .035 : p.age <= 24 ? 1.2 + Math.max(0, p.pot - p.ovr) * .025 : p.age <= 28 ? 1.15 : p.age <= 30 ? .85 : p.age <= 32 ? .5 : .22;
@@ -79,7 +94,7 @@ FT.mkPlayer = (r, o) => { // o: id,pos,ovr,age,nat,club
   const nat = o.nat ?? r.int(0, 17), pos = o.pos, ovr = clamp(Math.round(o.ovr), 42, 95), age = o.age ?? clamp(Math.round(25.5 + r.norm() * 4.4), 17, 37);
   const a = PROFILE[pos].map(d => clamp(Math.round(ovr + d + r.norm() * 4), 15, 97)); FT.fitAttrs(pos, a, ovr);
   const pot = clamp(Math.max(ovr, Math.round(age >= 29 ? ovr : ovr + (29 - age) * (.5 + r() * .95))), ovr, 95);
-  const p = { id: o.id, n: FT.newName(r, nat), pos, age, nat, ovr, pot, a, club: o.club ?? -1, skin: r.pick(SKW[nat]), hair: r.int(0, 5), hc: nat === 14 || nat === 6 ? r.int(1, 4) : r.pick([0,0,0,1,1,2,5]), ft: /L[BMW]/.test(pos) ? 1 : r() < .2 ? 1 : 0, num: 0, ctr: r.int(1, 4), fit: 100, inj: 0, sus: 0, form: 0, st: [0,0,0,0,0,0] };
+  const p = { id: o.id, n: FT.newName(r, nat), pos, age, nat, ovr, pot, a, club: o.club ?? -1, skin: r.pick(SKW[nat]), hair: r.int(0, 5), hc: nat === 14 || nat === 6 || nat === 22 || nat === 24 ? r.int(1, 4) : r.pick([0,0,0,1,1,2,5]), ft: /L[BMW]/.test(pos) ? 1 : r() < .2 ? 1 : 0, num: 0, ctr: r.int(1, 4), fit: 100, inj: 0, sus: 0, form: 0, st: [0,0,0,0,0,0] };
   p.wage = FT.wageOf(p); return p; };
 FT.fitAttrs = (pos, a, ovr) => { for (let k = 0; k < 40; k++) { const d = ovr - FT.calcOvr(pos, a); if (!d) break; for (let i = 0; i < 6; i++) if (W[pos][i] > .05) a[i] = clamp(a[i] + Math.sign(d) * (Math.abs(d) > 1 ? Math.min(3, Math.abs(d)) : (k % 6 === i ? 1 : 0)), 15, 97); } };
 
@@ -122,6 +137,6 @@ FT.money = v => '£' + (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(Math.abs(v) >= 1e
 FT.esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 FT.BYPOS = p => FT.POS.indexOf(p.pos);
 FT.lineup = (xi, fm) => xi.map((p, i) => ({ p, slot: FT.FORMS[fm][i] }));
-FT.quickScore = (r, A, B, home = .22) => { const l1 = 1.17 * Math.exp((A.att * .5 + A.mid * .5 - (B.def * .6 + B.mid * .4)) / 12) + home, l2 = 1.17 * Math.exp((B.att * .5 + B.mid * .5 - (A.def * .6 + A.mid * .4)) / 12);
+FT.quickScore = (r, A, B, home = .22) => { const l1 = 1.17 * Math.exp((A.att * .5 + A.mid * .5 - (B.def * .6 + B.mid * .4)) / 9.5) + home, l2 = 1.17 * Math.exp((B.att * .5 + B.mid * .5 - (A.def * .6 + A.mid * .4)) / 9.5);
   const po = l => { let k = 0, p = 1; const e = Math.exp(-Math.min(l, 5)); do { k++; p *= r(); } while (p > e); return Math.min(9, k - 1); }; return [po(l1), po(l2)]; };
 }

@@ -46,11 +46,13 @@ class Match {
     this.humans.forEach(h => { h.lock = h.lock == null ? null : this.ps.find(p => p.id === h.lock) || null; }); this.ball = { x:0, y:this.br, z:0, vx:0, vy:0, vz:0, cur:0 }; this.owner = null; this.last = null; this.kick = { id:0, by:null, to:null, off:new Set(), t:-9 };
     this.poss = 0; this.pred = []; this.predT = 0; this.orbs = []; this.orbT = 6; this.kickTeam = 0; this.setup('kickoff', 0, 0, 0);
   }
+  // Ratings are spread out before they are used on the pitch, so a 90 feels far better than a 75 and a 60 far worse.
+  wide(v) { return clamp(74 + (v - 74) * 1.8, 10, 112); }
   mk(e, team, k) {
     const p = e.p, own = p.pos, pen = FT.posPen(own, e.slot.pos), gk = e.slot.pos === 'GK', a = p.a.map(v => v - pen * .8 + (p.boost || 0));
     const s = own === 'GK' ? [48, 25, 45, 35, 25, 60] : a; const gr = own === 'GK' ? p.ovr + (p.boost || 0) : 30;
     const at = { pac:s[0], sho:s[1], pas:s[2], dri:s[3], def:s[4], phy:s[5], gr };
-    return { ps: new Set(FT.stylesOf(at, gk)), ac: s[3] > s[5] + 7 ? 1 : s[5] > s[3] + 7 ? -1 : 0, src:p, id:p.id, name:p.n, num:p.num, team, k, slot:e.slot, gk, gr, pac:s[0], sho:s[1], pas:s[2], dri:s[3], def:s[4], phy:s[5], fit:p.fit ?? 100, x:0, z:0, y:0, vx:0, vz:0, h:0, st:'run', stT:0, stun:0, cd:0, tcd:0, scd:0, skill:0, tx:0, tz:0, spr:false, th:rand() * .3, run:0, act:0, tried:-1, on:true, yel:0,
+    const w = own === 'GK' ? s : s.map(v => this.wide(v)); return { ps: new Set(FT.stylesOf(at, gk)), ac: s[3] > s[5] + 7 ? 1 : s[5] > s[3] + 7 ? -1 : 0, src:p, id:p.id, name:p.n, num:p.num, team, k, slot:e.slot, gk, gr: own === 'GK' ? this.wide(gr) : gr, pac:w[0], sho:w[1], pas:w[2], dri:w[3], def:w[4], phy:w[5], fit:p.fit ?? 100, x:0, z:0, y:0, vx:0, vz:0, h:0, st:'run', stT:0, stun:0, cd:0, tcd:0, scd:0, skill:0, tx:0, tz:0, spr:false, th:rand() * .3, run:0, act:0, tried:-1, on:true, yel:0,
       m:{ g:0, as:0, sh:0, pa:0, pc:0, tk:0, sv:0, r:6.3 } };
   }
   T(t) { return this.teams[t]; }
