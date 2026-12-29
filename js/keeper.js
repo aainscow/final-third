@@ -49,6 +49,20 @@ R.keeperPose = function (m, q, ball) {
     hips(m, y, clamp(lz, -.5, .5) * .3 * k, clamp(lz, -.6, .6) * .5 * k, .06 + low * .62 * k); m.T.rotation.set(0, 0, -.12 - low * .55 * k + (jump ? .12 * k : 0));
     if (jump) { leg(m.lL, 0, .1, -.3 * k, -.7 * k); leg(m.lR, 0, .15 + 1.05 * k, -.25 - 1.15 * k, -.3); } else { leg(m.lL, .1, .32 + low * 1.0 * k, -.5 - low * 1.0 * k, .18); leg(m.lR, -.1, .32 + low * .55 * k, -.5 - low * 1.35 * k, .18 + low * .5 * k); if (!low || k < .5) this.plant(m); }
     m.aL[0].rotation.set(.45, 0, .65); m.aR[0].rotation.set(-.45, 0, .65); m.aL[1].rotation.z = m.aR[1].rotation.z = .8; if (got && ball) this.hands(m, ball, h); else { const f = clamp(ball && bd < 1 ? (ball[0] - x) * c + (ball[2] - z) * s : .36, .18, .5) * sz; const p = [x + c * f - s * lz * sz, ay, z + s * f + c * lz * sz]; this.hands(m, p, h, k, .1); } return true; }
+  if (st === 'spread') { // big in front of the shooter: one leg out along the grass, the other knee down, arms wide and low
+    const e = m.gt || 0, k = ss(0, .11, e) * (1 - ss(.16, 0, sT)), c = C(h), s = S(h), lz = (az - z) * c, d = lz > 0 ? 1 : -1, l = d > 0 ? m.lR : m.lL, o = d > 0 ? m.lL : m.lR, F = .3;
+    hips(m, lerp(.84, .47, k), -d * .1 * k, -d * .06 * k, .1 + .12 * k); leg(l, -d * 1.2 * k, .3 * k, -.1 * k, .1); leg(o, d * .5 * k, .55 * k, -1.95 * k, .5 * k); m.T.rotation.set(0, 0, -.12 * k);
+    m.aL[0].rotation.set(.8, 0, .4); m.aR[0].rotation.set(-.8, 0, .4); m.aL[1].rotation.z = m.aR[1].rotation.z = .5; const Y = clamp(ay, .35, 1.3), near = clamp(Math.abs(lz), .45, .8);
+    [[true, 1], [false, -1]].forEach(([L, g]) => { const mine = g < 0 === d > 0, w = (mine ? near : .72) * -g, y = mine ? Y : .55; this.hand(m, L, x + c * F * sz - s * w * sz, y * sz, z + s * F * sz + c * w * sz, k); }); return true; }
+  if (st === 'box') { // two fists through a crowded ball
+    const e = m.gt || 0, k = ss(0, .07, e), w = 1 - clamp(sT / .4, 0, 1), c = C(h), s = S(h), air = Math.max(0, ay / sz - 1.85) * (1 - w * w), x2 = .42 + .12 * ss(0, .3, w), y = lerp(ay, 1.5 + air, ss(.25, 1, w));
+    hips(m, .86 + air, 0, 0, .04); m.T.rotation.set(0, 0, -.1 * k); leg(m.lL, 0, .1, -.35 * k, -.6 * k); leg(m.lR, 0, .15 + 1 * k * (1 - w), -.3 - 1.1 * k * (1 - w), -.3); m.aL[0].rotation.set(.3, 0, 1.4); m.aR[0].rotation.set(-.3, 0, 1.4); m.aL[1].rotation.z = m.aR[1].rotation.z = .8;
+    this.hand(m, true, x + c * x2 + s * .07, y, z + s * x2 - c * .07, k); this.hand(m, false, x + c * x2 - s * .07, y, z + s * x2 + c * .07, k); return true; }
+  if (st === 'roll' || st === 'sling') { // the ball leaves the right hand: bowled along the grass or thrown over the top
+    const t = 1 - clamp(sT / .6, 0, 1), low = st === 'roll', c = C(h), s = S(h), k = got ? 1 : 1 - ss(.72, 1, t), step = keys(t, [[0, 0], [.5, 1], [.75, .9], [1, 0]]);
+    hips(m, .87 - (low ? .34 : .07) * step, 0, 0, .06 + (low ? .5 : .16) * step); leg(m.lL, 0, (low ? .95 : .55) * step + .05, -(low ? 1.05 : .4) * step - .15, .05); leg(m.lR, 0, -(low ? .1 : .35) * step + .05, -(low ? 1.15 : .45) * step - .15, -.35 * step); m.T.rotation.set(0, keys(t, [[0, 0], [.2, -.45], [.55, .35], [1, 0]]) * (low ? .5 : 1), -(low ? .25 : .12) * step);
+    m.aL[0].rotation.set(.35, 0, low ? .3 : 1.3 * (1 - t)); m.aL[1].rotation.z = .5; m.aR[0].rotation.set(-.15, 0, .5); m.aR[1].rotation.z = .5;
+    if (got && ball) this.hand(m, false, ball[0], ball[1] + (low ? .05 : -.08), ball[2], 1); else { const u = ss(.5, .8, t), f = low ? lerp(.5, .62, u) : lerp(.4, .45, u), y = low ? lerp(.3, 1.25, u) : lerp(1.95, .95, u), a = low ? .2 : lerp(.2, -.05, u); this.hand(m, false, x + c * f - s * a, y, z + s * f + c * a, k); } return true; }
   if (st !== 'run' || q[10]) return false;
   if (got && ball) { const V = Math.min(1, sp / 4); m.T.rotation.z -= .05; this.hands(m, ball, h, ss(0, .2, (m.gt || 0) + .1)); m.hz = lerp(m.hz, .05, .1); return V >= 0; }
   if (sp < 4.5) { // on the toes, knees bent, gloves out in front, lower and wider as the ball comes near
