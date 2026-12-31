@@ -24,7 +24,7 @@ const leg = (l, side, u, k, f = -.25) => { l[0].rotation.set(side, 0, u); l[1].r
 R.keeperPose = function (m, q, ball) {
   const [x, z, h, sp, st, sT] = q, az = q[13], ay = q[14], got = q[15], sz = m.G.scale.y, out = x < 0 ? 0 : PI, co = x < 0 ? 1 : -1, bd = ball ? Math.hypot(ball[0] - x, ball[2] - z) : 99;
   if (st === 'dive') {
-    const r = sT - LAND, e = m.gt || 0, u = r > 0 ? clamp(e / (e + r), 0, 1) : 1, w = clamp(-r / LAND, 0, 1), d = (q[8] || 1) * co, Y = ay / sz, lift = clamp(.22 + Y * .5, .25, 1.3), full = Math.acos(clamp((Y - lift) / 1.25, -.12, 1));
+    const r = sT - LAND, e = m.gt || 0, u = r > 0 ? clamp(e / (e + r), 0, 1) : 1, w = clamp(-r / LAND, 0, 1), d = (q[8] || 1) * co, Y = ay / sz, lift = clamp(.22 + Y * .5, .25, 1.5), full = Math.acos(clamp((Y - lift) / 1.25, -.12, 1));
     // step, push, fly, land on the side and slide
     const tip = keys(u, [[0, .05], [.22, .24], [.6, full * .74], [1, full]]) + (1.5 - full) * ss(0, .85, w), top = keys(u, [[0, .82], [.24, .68], [.6, lerp(.8, lift, .6)], [1, lift]]), hy = lerp(top, .155, w * w);
     // the hips are put where the hands will reach the ball exactly, however far the run took him

@@ -1,0 +1,79 @@
+// What a shot looks like: the goal and its net, the swing of the leg, grass flying off the boot, and the cameras for shot replays.
+{
+const FT = globalThis.FT, T3 = globalThis.THREE, { clamp } = FT, S = Math.sin, PI = Math.PI, R = FT.Renderer.prototype, L = FT.Live.prototype, HX = 52.5, { W: GW, H: GH } = FT.GOAL, DEEP = 2.3;
+const lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const keys = (t, K) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return lerp(x, y, ss(a, b, t)); };
+
+// ---------- the goals ----------
+// Every net panel is a grid of points. A ball pushes the points near it outwards; the edges are tied to the frame.
+R.makeGoals = function (white) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#fff'; g.lineWidth = 4.5; g.strokeRect(0, 0, 64, 64); const tex = new T3.CanvasTexture(c); tex.wrapS = tex.wrapT = T3.RepeatWrapping; tex.anisotropy = 4;
+  const net = new T3.MeshBasicMaterial({ map: tex, transparent: true, side: T3.DoubleSide, opacity: .82, depthWrite: false }), pole = new T3.MeshLambertMaterial({ color: '#b9bec6' }); this.goalG = {}; this.netP = {};
+  for (const q of [-1, 1]) {
+    const G = new T3.Group(), bar = (a, b, r, mat) => { const A = new T3.Vector3(...a), B = new T3.Vector3(...b), m = new T3.Mesh(new T3.CylinderGeometry(r, r, A.distanceTo(B), 14), mat); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new T3.Vector3(0, 1, 0), B.sub(A).normalize()); m.castShadow = true; G.add(m); }, z = GW + .065, top = GH + .065;
+    bar([0, 0, z], [0, top + .06, z], .07, white); bar([0, 0, -z], [0, top + .06, -z], .07, white); bar([0, top, -z], [0, top, z], .07, white); for (const e of [-z, z]) { bar([0, top, e], [DEEP - .5, top + .05, e], .025, pole); bar([DEEP - .5, top + .05, e], [DEEP + .1, 0, e], .025, pole); bar([0, .03, e], [DEEP + .1, .03, e], .025, pole); } bar([DEEP + .1, .03, -z], [DEEP + .1, .03, z], .025, pole);
+    const panel = (o, u, v, n, nu, nv, sag) => { const P = [], U = [], I = [], lu = Math.hypot(...u), lv = Math.hypot(...v), w = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = i / nu, b = j / nv, pin = Math.pow(S(PI * a) * S(PI * b), .4) || 0, s = sag * S(PI * a) * S(PI * b); w.push(pin); P.push(...[0, 1, 2].map(k => o[k] + u[k] * a + v[k] * b + n[k] * s)); U.push(a * lu / .15, b * lv / .15); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + nu + 1; I.push(a, a + 1, b, a + 1, b + 1, b); }
+      const B = new T3.BufferGeometry(); B.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); B.setAttribute('uv', new T3.Float32BufferAttribute(U, 2)); B.setIndex(I); const m = new T3.Mesh(B, net); m.frustumCulled = false; G.add(m); return { p: B.attributes.position, b: P.slice(), n, w }; };
+    const lean = [-.6, GH, 0], bn = [.978, .209, 0]; // the back slopes in towards the top
+    this.netP[q] = { L: [panel([DEEP, 0, -z], [0, 0, 2 * z], lean, bn, 30, 10, .1), panel([0, top, -z], [0, 0, 2 * z], [DEEP - .6, 0, 0], [0, 1, 0], 24, 6, -.12), panel([0, 0, z], [DEEP, 0, 0], [0, GH, 0], [0, 0, 1], 8, 8, .05), panel([0, 0, -z], [DEEP, 0, 0], [0, GH, 0], [0, 0, -1], 8, 8, .05)], a: 0, w: 0, c: [0, 0, 0] };
+    G.position.x = q * HX; if (q < 0) G.rotation.y = PI; this.goalG[q] = G; this.s.add(G); } };
+R.ripple = function ([bx, by, bz], dt) {
+  for (const q of [-1, 1]) { const N = this.netP[q], x = bx * q - HX, z = bz * q, inside = x > .5 && x < DEEP + 1.2 && Math.abs(z) < GW + .5 && by < GH + .4, near = inside && (x > DEEP - .75 || Math.abs(z) > GW - .35 || by > GH - .35);
+    if (near && !N.on) { N.on = 1; N.a = clamp((this.bspd || 14) * .042, .3, 1.15); N.w = 0; N.c = [x, by, z]; } if (!inside) N.on = 0; const G = this.goalG[q], sh = this.shk && this.shk[q] || 0; if (sh > .001) { this.shk[q] = sh * Math.exp(-5 * dt); G.rotation.z = S(this.time * 70) * sh * .012; } else if (G.rotation.z) G.rotation.z = 0;
+    if (N.a < .006) continue; N.a *= Math.exp(-1.5 * dt); N.w += dt; const out = .5 + .5 * Math.exp(-N.w * 3.2), sw = N.a * (out * Math.min(1, N.w * 22) + (1 - out) * Math.cos(N.w * 10)), wide = 1.1 + N.w * 1.4; // the bulge first, then a wave running out through the net
+    for (const P of N.L) { const b = P.b, p = P.p, n = P.n; for (let i = 0; i < p.count; i++) { const X = b[i * 3], Y = b[i * 3 + 1], Z = b[i * 3 + 2], d = Math.hypot(X - N.c[0], Y - N.c[1], Z - N.c[2]), k = P.w[i] * (sw * Math.exp(-d * d / wide) + N.a * .16 * S(d * 4 - N.w * 13) * Math.exp(-d * .5) * Math.min(1, N.w * 5)); p.setXYZ(i, X + n[0] * k, Y + n[1] * k, Z + n[2] * k); } p.needsUpdate = true; } } };
+R.frameHit = function (x) { (this.shk = this.shk || {})[Math.sign(x) || 1] = 1; };
+
+// ---------- the swing ----------
+// t is 0 when the boot meets the ball. 'load' is the moment before, with the leg drawn back.
+const SHOT = new Set(['strike', 'curl', 'volley', 'blast', 'nod']);
+R.shotPose = function (m, q) {
+  const st = q[4], t = 1 - clamp(q[5] / .45, 0, 1), B = m.B, T = m.T, leg = (l, u, k, f) => { l[0].rotation.set(0, 0, u); l[1].rotation.set(0, 0, k); l[2].rotation.set(0, 0, f); }, arms = (lx, lz, le, rx, rz, re) => { m.aL[0].rotation.set(lx, 0, lz); m.aR[0].rotation.set(-rx, 0, rz); m.aL[1].rotation.set(0, 0, le); m.aR[1].rotation.set(0, 0, re); };
+  if (st === 'load') { leg(m.lR, -.82, -1.5, -.75); m.lR[0].rotation.x = -.2; m.lR[0].rotation.y = -.2; leg(m.lL, .42, -.38, .05); B.rotation.set(-.17, -.4, .16); T.rotation.set(.06, .62, -.08); arms(1.42, -.3, .35, .55, .55, .9); m.H.rotation.z = -.35; return true; }
+  if (st === 'strike') { // through the ball, up and across, then down on to the striking foot
+    leg(m.lR, keys(t, [[0, .3], [.13, .85], [.34, 1.42], [.6, 1.1], [1, .3]]), keys(t, [[0, -.42], [.1, -.08], [.36, -.14], [.62, -.75], [1, -.6]]), keys(t, [[0, -.85], [.4, -.75], [1, -.15]])); m.lR[0].rotation.y = -.25; m.lR[0].rotation.x = keys(t, [[0, -.12], [.38, .3], [1, .05]]); leg(m.lL, keys(t, [[0, .16], [.4, -.28], [1, -.1]]), keys(t, [[0, -.42], [.35, -.1], [1, -.4]]), -.2);
+    B.rotation.set(keys(t, [[0, -.2], [.5, -.12], [1, 0]]), keys(t, [[0, -.25], [.4, .48], [1, .15]]), keys(t, [[0, .1], [.4, -.05], [1, -.1]])); T.rotation.set(.1, keys(t, [[0, .4], [.36, -.6], [1, -.1]]), keys(t, [[0, -.12], [.35, -.38], [1, -.14]])); arms(keys(t, [[0, 1.3], [.4, .8], [1, .4]]), keys(t, [[0, -.2], [.4, .95], [1, .15]]), .4, .62, keys(t, [[0, .35], [.4, -.95], [1, -.2]]), .6); return true; }
+  if (st === 'curl') { // the inside of the boot, wrapping round it, body leaning away
+    leg(m.lR, keys(t, [[0, .28], [.3, 1.02], [.6, .85], [1, .25]]), keys(t, [[0, -.5], [.25, -.2], [1, -.55]]), .1); m.lR[0].rotation.y = keys(t, [[0, -.95], [.4, -.55], [1, -.1]]); m.lR[0].rotation.x = keys(t, [[0, -.3], [.38, .52], [1, .05]]); leg(m.lL, .1, -.38, .05);
+    B.rotation.set(keys(t, [[0, -.32], [.5, -.22], [1, 0]]), keys(t, [[0, -.45], [.42, .6], [1, .15]]), .06); T.rotation.set(.16, keys(t, [[0, .5], [.4, -.5], [1, -.1]]), -.16); arms(1.35, keys(t, [[0, 0], [.4, .7], [1, .15]]), .3, .85, keys(t, [[0, .3], [.4, -.6], [1, -.2]]), .55); return true; }
+  if (st === 'volley') { // side on, the leg coming round at the height of the ball
+    leg(m.lR, keys(t, [[0, .55], [.3, 1.35], [1, .3]]), keys(t, [[0, -.55], [.15, -.1], [.6, -.4], [1, -.6]]), -.7); m.lR[0].rotation.x = keys(t, [[0, -.85], [.35, -.25], [1, 0]]); leg(m.lL, .05, -.3, .1); B.rotation.set(keys(t, [[0, -.52], [.45, -.35], [1, 0]]), keys(t, [[0, -.35], [.4, .7], [1, .15]]), .12); T.rotation.set(-.12, keys(t, [[0, .35], [.4, -.5], [1, 0]]), -.1); arms(1.5, .2, .25, 1.3, keys(t, [[0, .2], [.4, -.7], [1, 0]]), .4); return true; }
+  if (st === 'nod') { // the neck and back snap forward through the ball
+    T.rotation.set(0, 0, keys(t, [[0, .08], [.2, -.62], [.6, -.35], [1, -.08]])); m.H.rotation.z = keys(t, [[0, .22], [.18, -.4], [1, 0]]); B.rotation.set(0, 0, keys(t, [[0, .1], [.25, -.1], [1, 0]])); arms(1.0, keys(t, [[0, .7], [.25, -.35], [1, .1]]), .9, 1.0, keys(t, [[0, .7], [.25, -.35], [1, .1]]), .9); const a = clamp(q[6] / .4, 0, 1); leg(m.lL, -.1 * a, -.35 - .6 * a, -.35 * a); leg(m.lR, -.3 * a, -.3 - .55 * a, -.4 * a); return true; }
+  return false; };
+
+// ---------- grass and water off the boot, a small push of the camera ----------
+const NB = 70;
+R.strikeFx = function (f, dt, o) {
+  if (!this.turf) { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute([-.011, 0, 0, .011, 0, 0, 0, .06, 0], 3)); const m = this.turf = new T3.InstancedMesh(g, new T3.MeshBasicMaterial({ color: '#fff', side: T3.DoubleSide }), NB); m.instanceColor = new T3.InstancedBufferAttribute(new Float32Array(NB * 3).fill(1), 3); m.frustumCulled = false; m.count = 0; this.s.add(m); this.tb = []; this.fo = new T3.Object3D(); this.fcol = new T3.Color(); }
+  f.p.forEach((q, i) => { const m = this.men[i]; if (!m || !SHOT.has(q[4]) || m.fxs === q[4]) { if (m) m.fxs = q[4]; return; } m.fxs = q[4]; if (o.cut || q[4] === 'nod' || q[5] < .3) return; const c = Math.cos(q[2]), s = S(q[2]), k = q[4] === 'blast' ? 1.5 : 1; this.punch = k * (o.view ? 0 : 1); if (f.b[1] > .5) return; const n = q[4] === 'curl' ? 14 : 24 * k;
+    for (let j = 0; j < n; j++) { const v = 1 + Math.random() * 4.5 * k, a = (Math.random() - .5) * 1.1, w = this.wet && j % 2; this.tb.push({ x: q[0] + c * .45, y: .03, z: q[1] + s * .45, vx: (c * Math.cos(a) - s * S(a)) * v, vy: 1 + Math.random() * 2.7 * k, vz: (s * Math.cos(a) + c * S(a)) * v, r: Math.random() * 6, w: 6 + Math.random() * 14, t: .9 + Math.random() * .5, s: .6 + Math.random() * .9, c: w ? '#dbe9f5' : ['#5f8f35', '#7fae48', '#466e27', '#6b5a35'][j % 4] }); } });
+  dt *= o.slow || 1; this.tb = this.tb.filter(p => (p.t -= dt) > 0).slice(-NB); const M = this.turf; M.count = this.tb.length; this.tb.forEach((p, i) => { if (p.y > .01 || p.vy > 0) { p.vy -= 9.8 * dt; const e = Math.exp(-1.6 * dt); p.vx *= e; p.vz *= e; p.x += p.vx * dt; p.y = Math.max(.01, p.y + p.vy * dt); p.z += p.vz * dt; p.r += p.w * dt; } this.fo.position.set(p.x, p.y, p.z); this.fo.rotation.set(p.r, p.r * .7, p.r * 1.3); this.fo.scale.setScalar(p.s * Math.min(1, p.t * 4)); this.fo.updateMatrix(); M.setMatrixAt(i, this.fo.matrix); M.setColorAt(i, this.fcol.set(p.c).convertSRGBToLinear()); }); M.instanceMatrix.needsUpdate = true; M.instanceColor.needsUpdate = true;
+  this.punch = (this.punch || 0) * Math.exp(-7 * dt); };
+
+// ---------- the cameras for a shot, seen again ----------
+// 8 behind the shooter, 9 beside the boot, 10 riding behind the ball, 11 through the net from behind the goal, 12 low by the post
+R.cineCam = function (o, f, dt, P, A) {
+  const c = o.cn, w = o.rv, s = o.gs, [bx, by, bz] = f.b, port = this.cam.aspect < 1 ? 1.45 : 1, k = 1 - Math.exp(-7 * dt), [sx, sz] = c.at, ux = c.u[0], uz = c.u[1]; let fov = 32;
+  if (w === 8) { const e = ss(c.k - 30, c.k + 8, c.i), back = lerp(8.5, 6.8, e); P.set(sx - ux * back - uz * 1.5, lerp(2.5, 2, e), sz - uz * back + ux * 1.5); A.set(lerp(bx, s * HX, .35), .9 + by * .3, lerp(bz, c.gz, .3)); fov = 34; }
+  else if (w === 9) { const h = c.head ? 1.75 : .42; P.set(sx + ux * 2.1 - uz * 2.5, h + .1, sz + uz * 2.1 + ux * 2.5); const g = c.i > c.k ? .1 : 0; A.set(lerp(sx, bx, g) - ux * .15, c.head ? 1.75 : .68, lerp(sz, bz, g) - uz * .15); fov = c.head ? 40 : 38; }
+  else if (w === 10) { const v = c.v; P.set(bx - v[0] * 3.1, Math.max(.7, by + .75), bz - v[1] * 3.1); A.set(bx + v[0] * 5, lerp(by, 1.1, .4), bz + v[1] * 5); fov = 46; if (P.x * s > HX - 1) P.x = s * (HX - 1); }
+  else if (w === 11) { P.set(s * (HX + DEEP + 1.9), 1.35, c.gz * .55 - Math.sign(c.gz || 1) * .8); A.set(bx, Math.max(.9, by), bz); fov = 50; }
+  else { const e = Math.sign(c.gz || 1); P.set(s * (HX - 3.4), .7, e * (GW + 3.4)); A.set(lerp(s * HX, bx, .4), Math.max(1, by * .8), lerp(c.gz, bz, .5)); fov = 40; }
+  if (w !== 8 && w !== 10) { if (o.cut || !c.A) c.A = A.clone(); else c.A.lerp(A, k); A.copy(c.A); } this.f.set(bx, 0, bz); return fov * port; };
+// players standing between the lens and the shot are left out
+R.cineHide = function (o, f) { const c = o.cn, p = this.cam.position; f.p.forEach((q, i) => { const m = this.men[i]; if (!m || !q[7]) return; const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (o.rv === 10 ? d < 1.9 : i !== c.p && (d < 1.6 || o.rv < 10 && this.between2(p, c.at, q))) m.G.visible = false; }); };
+R.between2 = (p, a, q) => { const ux = a[0] - p.x, uz = a[1] - p.z, l = Math.hypot(ux, uz) || 1, t = ((q[0] - p.x) * ux + (q[1] - p.z) * uz) / l; return t > 0 && t < l + 1 && Math.abs((q[0] - p.x) * uz - (q[1] - p.z) * ux) / l < .55; };
+
+// ---------- which moments are shown again ----------
+L.shotSeen = function (d) { const m = this.m, b = m.ball; this.shq = { n: this.fN || 0, p: m.ps.indexOf(d.p), v: Math.hypot(b.vx, b.vy, b.vz) * 3.6, di: d.di, head: m.kick.head, ty: d.type, name: FT.short(d.p.name) }; };
+L.chance = function (x) { const q = this.shq; if (!q || !this.cfg.rep || this.guest || this.ff || this.m.period === 5 || (this.fN || 0) - q.n > 75) return; this.chq = { n: this.fN || 0, q, gs: Math.sign(x) || 1 }; };
+L.chanceClip = function () { const c = this.chq; if (!c || this.fN < c.n + 22) return; this.chq = null; this.chc = { r: this.cine(c.q, c.n, c.gs, 1), t: 0, q: c.q }; };
+L.chanceDue = function (dt) { const c = this.chc, m = this.m; if (!c || this.rep || this.star != null || this.invOn || this.intro || this.party > 0 || this.done) return; c.t += dt; if (c.t > 14 || this.svG < 18 || m.phase === 'over' || !c.r) { this.chc = null; return; } if (m.phase === 'play' || m.phase === 'set' && m.sp.type === 'penalty') return; this.chc = this.svc = null; this.svG = 0; this.skip = false; this.rep = c.r; this.cut = true; this.say('So close!', this.shotLine(c.q), 9); };
+L.shotLine = q => `${q.name}, ${Math.round(q.v)} km/h from ${Math.round(q.di)} metres. Press any button to skip`;
+L.cine = function (q, g, gs, miss) { // cuts the recording of one shot into a few camera angles
+  const B = this.buf, base = (this.fN || 0) - B.length, a = Math.max(0, q.n - base - 34), e = Math.min(B.length, g - base + 40), k = q.n - base - a, G = g - base - a; if (q.n < base + 6 || k < 5 || G < k || !B[a + k]) return null; const f = B.slice(a, e), at = f[k].b, end = f[Math.min(f.length - 1, G)].b, l = Math.hypot(end[0] - at[0], end[2] - at[2]) || 1, u = [(end[0] - at[0]) / l, (end[2] - at[2]) / l], air = (G - k) / 30;
+  const wide = [8, Math.max(0, k - 30), G + 8, .9], boot = [9, Math.max(0, k - 11), k + 8, .3], ride = [10, k + 1, G + (miss ? 9 : 5), clamp(air / 1.9, .28, .6)], net = [11, Math.max(k - 4, G - 13), G + 26, .42], post = [12, Math.max(k - 4, G - 14), G + 22, .42];
+  const long = air > .55 || q.ty === 'fin' || q.ty === 'chip', cuts = miss ? [wide, long ? ride : post] : [wide, boot, long ? ride : net]; return { t: 0, f, gs, cn: { k, g: G, p: q.p, head: q.head, at: [at[0], at[2]], gz: end[2], u, v: u, cuts, c: 0, i: cuts[0][1] } }; };
+L.cineStep = function (dt, opt) { const r = this.rep, c = r.cn; let [v, , b, sp] = c.cuts[c.c]; if (opt.cut && c.i === c.cuts[0][1]) this.R.settle(); c.i += dt * 30 * sp; if (c.i > Math.min(b, r.f.length - 1)) { if (++c.c >= c.cuts.length) return null; [v, c.i, b, sp] = c.cuts[c.c]; c.A = null; opt.cut = true; this.R.settle(); } const i = Math.min(r.f.length - 2, Math.floor(c.i)), p = r.f[Math.max(0, i - 1)].b, n = r.f[i + 1].b, dx = n[0] - p[0], dz = n[2] - p[2], d = Math.hypot(dx, dz); if (d > .3 && c.i < c.g) { const w = c.v === c.u ? 1 : Math.min(1, dt * 5); c.v = [lerp(c.v[0], dx / d, w), lerp(c.v[1], dz / d, w)]; } opt.view = 'replay'; opt.gs = r.gs; opt.rv = v; opt.cn = c; opt.slow = sp; return this.between(r.f, c.i); };
+}

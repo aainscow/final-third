@@ -6,7 +6,7 @@ const lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((
 const keys = (t, L) => { let i = 0; while (i < L.length - 2 && t > L[i + 1][0]) i++; const [a, x] = L[i], [b, y] = L[i + 1]; return lerp(x, y, ss(a, b, t)); }; // a smooth line through [time, value] points
 const wrap = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
 // How long each action takes to ease back into running: getting up is slower than recovering from a pass.
-const OUT = { kick: .26, blast: .34, stab: .26, slide: .42, fall: .55, dive: .3, up: .3, claim: .3, foot: .4, spread: .3, box: .3, roll: .25, sling: .25, jump: .24, celebrate: .4, heel: .26, rabona: .28, overhead: .6, throw: .3 };
+const OUT = { kick: .26, blast: .34, stab: .26, slide: .42, fall: .55, dive: .3, up: .3, claim: .3, foot: .4, spread: .3, box: .3, roll: .25, sling: .25, jump: .24, strike: .3, curl: .3, volley: .34, nod: .3, load: .12, celebrate: .4, heel: .26, rabona: .28, overhead: .6, throw: .3 };
 
 // Everyone runs a little differently.
 R.manner = m => { const h = i => { const v = S(m.seed * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }; return { cad: .95 + h(1) * .1, arm: .85 + h(2) * .35, out: h(3) * .16, elb: (h(4) - .5) * .4, lean: (h(5) - .5) * .06, heel: .85 + h(6) * .35, idle: Math.floor(h(7) * 4), cel: h(8) }; };
@@ -66,13 +66,14 @@ R.pose = function (m, q, dt, giant, ball) {
   if (m.gk) { const kg = st + (sk || ''); m.gt = kg === m.gs ? (m.gt || 0) + dt : 0; m.gs = kg; } if (!(m.gk && q.length > 13 && this.keeperPose(m, q, ball))) this.act(m, q); if (sk ? !(sk === 6 || sk === 4 && sp < .3) : ['kick', 'stab', 'wind', 'rabona', 'heel', 'throw'].includes(st)) { B.position.y = 0; this.plant(m); }
 
   // ease from the last pose into the new one
-  const key = sk ? 'sk' + sk : st; if (key !== m.key) { m.dur = st === 'run' && !sk ? OUT[m.key] || .2 : st === 'fall' || st === 'slide' ? .16 : st === 'up' ? .12 : st === 'foot' || st === 'spread' ? .05 : .08; m.key = key; m.bt = 0; m.from = m.last; } m.bt += dt;
+  const key = sk ? 'sk' + sk : st; if (key !== m.key) { m.dur = st === 'run' && !sk ? OUT[m.key] || .2 : st === 'fall' || st === 'slide' ? .16 : st === 'up' ? .12 : st === 'foot' || st === 'spread' || st === 'strike' || st === 'curl' || st === 'volley' ? .05 : st === 'load' ? .1 : .08; m.key = key; m.bt = 0; m.from = m.last; } m.bt += dt;
   const J = m.joints, bl = clamp(m.bt / (m.dur || .1), 0, 1), w = bl * bl * (3 - 2 * bl), last = m.last = m.last && m.last !== m.from ? m.last : [];
   J.forEach((j, i) => { const f = m.from && m.from[i], e = j.rotation; if (w < 1 && f) { e.x = lerp(f[0], e.x, w); e.y = lerp(f[1], e.y, w); e.z = lerp(f[2], e.z, w); if (!i) { const o = j.position; o.set(lerp(f[4], o.x, w), lerp(f[3], o.y, w), lerp(f[5], o.z, w)); } } last[i] = [e.x, e.y, e.z, j.position.y, j.position.x, j.position.z]; });
 };
 
 R.act = function (m, q) { // kicks, falls, dives, celebrations and skills on top of the run
     const [x, z, h, v, st, sT, y, on, dd, jock, sk, sp, sd] = q, B = m.B;
+    if (this.shotPose(m, q)) { m.B.position.y = 0; if (st === 'load' || st === 'strike' || st === 'curl' || st === 'volley' || st === 'nod' && y < .02) this.plant(m); return; }
     if (jock) { m.aL[0].rotation.x = .9; m.aR[0].rotation.x = -.9; } const L = (l, u, k, f = -.25) => { l[0].rotation.set(0, 0, u); l[1].rotation.z = k; l[2].rotation.set(0, 0, f); }; if (st !== 'run' || sk) { B.position.y = 0; m.T.rotation.set(0, 0, 0); }
     if (st === 'stab') { const t = 1 - clamp(sT / .28, 0, 1); L(m.lR, lerp(-.25, .75, Math.min(1, t * 1.6)), lerp(-1.1, -.5, t)); L(m.lL, .1, -.35); B.rotation.z = .16; m.aL[0].rotation.x = .8; m.aR[0].rotation.x = -.8; }
     else if (st === 'wind') { L(m.lR, -.95, -1.7); L(m.lL, .35, -.3); B.rotation.z = .2; m.aL[0].rotation.set(1.1, 0, .9); m.aR[0].rotation.x = -.9; }
