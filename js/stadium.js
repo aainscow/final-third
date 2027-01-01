@@ -81,9 +81,9 @@ R.ground = function (v) {
 };
 
 // Trees and roofs behind a small ground.
-R.trees = function (A, Bn, v) { const ic = new T3.IcosahedronGeometry(1, 1), tr = new T3.CylinderGeometry(.18, .3, 3, 5), F = [], N = [], r = FT.rng(v.seed + 5), rn = () => r() , put = (x, z) => { const h = 5 + rn() * 5, G = ['#1f3519', '#273f1c', '#1a301c', '#33461f'][Math.floor(rn() * 4)], L = z > 30 ? N : F; L.push([at(tr, x, 1.5, z), '#4a3a2a']); for (let i = 0; i < 4; i++) L.push([at(ic, x + (rn() - .5) * 2.6, 3 + h * (.25 + i * .2), z + (rn() - .5) * 2.6, 2.6 - i * .35, 2.2 - i * .25, 2.6 - i * .35), G]); };
-  for (let i = 0; i < 46; i++) put(-92 + i * 4.1 + rn() * 2, -62 - rn() * 16); for (let i = 0; i < 16; i++) for (const q of [-1, 1]) put(q * (80 + rn() * 14), -52 + i * 7 + rn() * 3);
-  const hs = new T3.BoxGeometry(1, 1, 1), rf = new T3.ConeGeometry(.75, 1, 4); rf.rotateY(PI / 4); for (let i = 0; i < 13; i++) { const x = -96 + i * 16 + rn() * 4, z = -80 - rn() * 6, w = 9 + rn() * 3; F.push([at(hs, x, 3.6, z, w, 7.2, 7), ['#5e3d2e', '#7c705f', '#654d3e', '#726e68'][i % 4]]); F.push([at(rf, x, 9.1, z, w * 1.05, 4, 7.6), '#4b3f3c']); }
+R.trees = function (A, Bn, v) { const ic = new T3.IcosahedronGeometry(1, 1), tr = new T3.CylinderGeometry(.18, .3, 3, 5), F = [], N = [], r = FT.rng(v.seed + 5), rn = () => r() , put = (x, z) => { const h = 5 + rn() * 5, G = ['#1f3519', '#273f1c', '#1a301c', '#33461f'][Math.floor(rn() * 4)], L = z > 30 + EZ ? N : F; L.push([at(tr, x, 1.5, z), '#4a3a2a']); for (let i = 0; i < 4; i++) L.push([at(ic, x + (rn() - .5) * 2.6, 3 + h * (.25 + i * .2), z + (rn() - .5) * 2.6, 2.6 - i * .35, 2.2 - i * .25, 2.6 - i * .35), G]); };
+  for (let i = 0; i < 60; i++) put((i / 59 - .5) * (184 + EX * 2) + rn() * 2, -60 - EZ - rn() * 16); for (let i = 0; i < 20; i++) for (const q of [-1, 1]) put(q * (76 + EX + rn() * 14), (i / 19 - .5) * (104 + EZ * 2) + rn() * 3);
+  const hs = new T3.BoxGeometry(1, 1, 1), rf = new T3.ConeGeometry(.75, 1, 4); rf.rotateY(PI / 4); for (let i = 0; i < 17; i++) { const x = (i / 16 - .5) * (192 + EX * 2) + rn() * 4, z = -80 - EZ - rn() * 6, w = 9 + rn() * 3; F.push([at(hs, x, 3.6, z, w, 7.2, 7), ['#5e3d2e', '#7c705f', '#654d3e', '#726e68'][i % 4]]); F.push([at(rf, x, 9.1, z, w * 1.05, 4, 7.6), '#4b3f3c']); }
   for (const [L, G] of [[F, A], [N, Bn]]) if (L.length) G.add(new T3.Mesh(merge(L), new T3.MeshLambertMaterial({ vertexColors: true }))); };
 
 // Big screens showing the score.
