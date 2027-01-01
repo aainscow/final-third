@@ -43,7 +43,7 @@ R.shotPose = function (m, q) {
   return false; };
 
 // ---------- grass and water off the boot, a small push of the camera ----------
-const NB = 70;
+const NB = 170;
 R.strikeFx = function (f, dt, o) {
   if (!this.turf) { const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute([-.011, 0, 0, .011, 0, 0, 0, .06, 0], 3)); const m = this.turf = new T3.InstancedMesh(g, new T3.MeshBasicMaterial({ color: '#fff', side: T3.DoubleSide }), NB); m.instanceColor = new T3.InstancedBufferAttribute(new Float32Array(NB * 3).fill(1), 3); m.frustumCulled = false; m.count = 0; this.s.add(m); this.tb = []; this.fo = new T3.Object3D(); this.fcol = new T3.Color(); }
   f.p.forEach((q, i) => { const m = this.men[i]; if (!m || !SHOT.has(q[4]) || m.fxs === q[4]) { if (m) m.fxs = q[4]; return; } m.fxs = q[4]; if (o.cut || q[4] === 'nod' || q[5] < .3) return; const c = Math.cos(q[2]), s = S(q[2]), k = q[4] === 'blast' ? 1.5 : 1; this.punch = k * (o.view ? 0 : 1); if (f.b[1] > .5) return; const n = q[4] === 'curl' ? 14 : 24 * k;
