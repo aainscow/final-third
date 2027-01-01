@@ -63,7 +63,7 @@ R.pose = function (m, q, dt, giant, ball) {
   m.hy = lerp(m.hy || 0, hy, k); m.hz = lerp(m.hz || 0, hz + .12 * A + lean * .8, k); m.H.rotation.set(-tilt * .6, m.hy, m.hz);
 
   if (m.st !== st) { m.was = m.st; m.st = st; if (st === 'kick' || st === 'stab') m.soft = this.bspd != null && this.bspd < 17; }
-  if (m.gk) { const kg = st + (sk || ''); m.gt = kg === m.gs ? (m.gt || 0) + dt : 0; m.gs = kg; } if (!(m.gk && q.length > 13 && this.keeperPose(m, q, ball))) this.act(m, q); if (sk ? !(sk === 6 || sk === 4 && sp < .3) : ['kick', 'stab', 'wind', 'rabona', 'heel', 'throw'].includes(st)) { B.position.y = 0; this.plant(m); }
+  if (m.gk) { const kg = st + (sk || ''); m.gt = kg === m.gs ? (m.gt || 0) + dt : 0; m.gs = kg; } if (!(m.gk && q.length > 13 && this.keeperPose(m, q, ball))) this.act(m, q); if (sk ? !(sk === 6 || m.air || sk === 4 && sp < .3) : ['kick', 'stab', 'wind', 'rabona', 'heel', 'throw'].includes(st)) { B.position.y = 0; this.plant(m); if (sk > 12 && m.hopY) B.position.y += m.hopY; }
 
   // ease from the last pose into the new one
   const key = sk ? 'sk' + sk : st; if (key !== m.key) { m.dur = st === 'run' && !sk ? OUT[m.key] || .2 : st === 'fall' || st === 'slide' ? .16 : st === 'up' ? .12 : st === 'foot' || st === 'spread' || st === 'strike' || st === 'curl' || st === 'volley' ? .05 : st === 'load' ? .1 : .08; m.key = key; m.bt = 0; m.from = m.last; } m.bt += dt;

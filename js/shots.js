@@ -1,6 +1,6 @@
 // What a shot looks like: the goal and its net, the swing of the leg, grass flying off the boot, and the cameras for shot replays.
 {
-const FT = globalThis.FT, T3 = globalThis.THREE, { clamp } = FT, S = Math.sin, PI = Math.PI, R = FT.Renderer.prototype, L = FT.Live.prototype, HX = 52.5, { W: GW, H: GH } = FT.GOAL, DEEP = 2.3;
+const FT = globalThis.FT, T3 = globalThis.THREE, { clamp } = FT, S = Math.sin, PI = Math.PI, R = FT.Renderer.prototype, L = FT.Live.prototype, HX = FT.PITCH.X, { W: GW, H: GH } = FT.GOAL, DEEP = 2.3;
 const lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const keys = (t, K) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const [a, x] = K[i], [b, y] = K[i + 1]; return lerp(x, y, ss(a, b, t)); };
 
