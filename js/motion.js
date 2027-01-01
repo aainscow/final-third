@@ -6,7 +6,7 @@ const lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, v) => { const t = clamp((
 const keys = (t, L) => { let i = 0; while (i < L.length - 2 && t > L[i + 1][0]) i++; const [a, x] = L[i], [b, y] = L[i + 1]; return lerp(x, y, ss(a, b, t)); }; // a smooth line through [time, value] points
 const wrap = a => { while (a > PI) a -= 2 * PI; while (a < -PI) a += 2 * PI; return a; };
 // How long each action takes to ease back into running: getting up is slower than recovering from a pass.
-const OUT = { kick: .26, blast: .34, stab: .26, slide: .42, fall: .55, dive: .3, up: .3, claim: .3, foot: .4, spread: .3, box: .3, roll: .25, sling: .25, jump: .24, strike: .3, curl: .3, volley: .34, nod: .3, load: .12, celebrate: .4, heel: .26, rabona: .28, overhead: .6, throw: .3 };
+const OUT = { kick: .26, blast: .34, stab: .26, slide: .42, fall: .55, dive: .3, up: .3, claim: .3, foot: .4, spread: .3, box: .3, roll: .25, sling: .25, jump: .24, strike: .3, curl: .3, volley: .34, nod: .3, trip: .4, load: .12, celebrate: .4, heel: .26, rabona: .28, overhead: .6, throw: .3 };
 
 // Everyone runs a little differently.
 R.manner = m => { const h = i => { const v = S(m.seed * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); }; return { cad: .95 + h(1) * .1, arm: .85 + h(2) * .35, out: h(3) * .16, elb: (h(4) - .5) * .4, lean: (h(5) - .5) * .06, heel: .85 + h(6) * .35, idle: Math.floor(h(7) * 4), cel: h(8) }; };

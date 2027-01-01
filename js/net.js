@@ -1,7 +1,7 @@
 // Online two-player. The player who creates the match runs it; the friend's page draws what it is sent and sends buttons back.
 // Everything travels as presence (always the full current state), so a lost message is repaired by the next one.
 {
-const FT = globalThis.FT, clamp = FT.clamp, VER = 8, ST = ['run', 'celebrate', 'dive', 'fall', 'jump', 'kick', 'punch', 'skill', 'slide', 'throw', 'stab', 'blast', 'wind', 'rabona', 'heel', 'overhead', 'claim', 'foot', 'up', 'spread', 'box', 'roll', 'sling', 'load', 'strike', 'curl', 'nod', 'volley', 'tug'], PH = ['play', 'set', 'dead', 'over', 'x'], SP = ['', 'kickoff', 'corner', 'goalkick', 'throwin', 'penalty', 'freekick'], VW = ['', 'goal', 'pen', 'replay'], ORB = ['turbo', 'ice', 'rocket', 'giant'], KEYS = 'ABCDESQHFNMPGX';
+const FT = globalThis.FT, clamp = FT.clamp, VER = 9, ST = ['run', 'celebrate', 'dive', 'fall', 'jump', 'kick', 'punch', 'skill', 'slide', 'throw', 'stab', 'blast', 'wind', 'rabona', 'heel', 'overhead', 'claim', 'foot', 'up', 'spread', 'box', 'roll', 'sling', 'load', 'strike', 'curl', 'nod', 'volley', 'tug', 'trip'], PH = ['play', 'set', 'dead', 'over', 'x'], SP = ['', 'kickoff', 'corner', 'goalkick', 'throwin', 'penalty', 'freekick'], VW = ['', 'goal', 'pen', 'replay'], ORB = ['turbo', 'ice', 'rocket', 'giant'], KEYS = 'ABCDESQHFNMPGX';
 
 // ---------- one frame of play as a short string ----------
 const N = 460, bytes = new Uint8Array(N), dv = new DataView(bytes.buffer), i16 = v => clamp(Math.round(v) || 0, -32768, 32767), u8 = v => clamp(Math.round(v) || 0, 0, 255), ix = (m, p) => { const i = p ? m.ps.indexOf(p) : -1; return i < 0 ? 255 : i; };
